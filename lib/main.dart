@@ -4,8 +4,15 @@ void main() {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  StudentAccount? _registeredAccount;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +49,12 @@ class MyApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const RegistrationPage(),
+      home: WelcomePage(
+        account: _registeredAccount,
+        onAccountCreated: (account) {
+          setState(() => _registeredAccount = account);
+        },
+      ),
     );
   }
 }
@@ -58,8 +70,195 @@ class AppColors {
 
 const faculties = <String>['Engineering', 'Computer Science', 'Shariah'];
 
+class StudentAccount {
+  const StudentAccount({
+    required this.name,
+    required this.email,
+    required this.password,
+    required this.faculty,
+  });
+
+  final String name;
+  final String email;
+  final String password;
+  final String faculty;
+}
+
+class WelcomePage extends StatefulWidget {
+  const WelcomePage({
+    super.key,
+    required this.account,
+    required this.onAccountCreated,
+  });
+
+  final StudentAccount? account;
+  final ValueChanged<StudentAccount> onAccountCreated;
+
+  @override
+  State<WelcomePage> createState() => _WelcomePageState();
+}
+
+class _WelcomePageState extends State<WelcomePage> {
+  StudentAccount? _account;
+
+  @override
+  void initState() {
+    super.initState();
+    _account = widget.account;
+  }
+
+  @override
+  void didUpdateWidget(covariant WelcomePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.account != widget.account) {
+      _account = widget.account;
+    }
+  }
+
+  void _saveAccount(StudentAccount account) {
+    widget.onAccountCreated(account);
+    setState(() => _account = account);
+  }
+
+  void _openRegistration(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RegistrationPage(onAccountCreated: _saveAccount),
+      ),
+    );
+  }
+
+  void _openLogin(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => LoginPage(account: _account)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 470),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(child: UniversityLogo(size: 126)),
+                  const SizedBox(height: 24),
+                  const Text(
+                    'EAST AFRICA UNIVERSITY',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.teal,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.8,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Welcome to EAU',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.navy,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Your learning journey starts here. Sign in to your '
+                    'student account or register to join our community.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      height: 1.5,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+                  Container(
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: AppColors.border),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.navy.withValues(alpha: 0.045),
+                          blurRadius: 22,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Student Portal',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppColors.navy,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Choose an option to continue',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: AppColors.muted),
+                        ),
+                        const SizedBox(height: 20),
+                        PrimaryButton(
+                          label: 'Register',
+                          onPressed: () => _openRegistration(context),
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          height: 52,
+                          child: OutlinedButton(
+                            onPressed: () => _openLogin(context),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.navy,
+                              side: const BorderSide(color: AppColors.navy),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            child: const Text('Login'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Engineering  •  Computer Science  •  Shariah',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.muted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class RegistrationPage extends StatefulWidget {
-  const RegistrationPage({super.key});
+  const RegistrationPage({super.key, required this.onAccountCreated});
+
+  final ValueChanged<StudentAccount> onAccountCreated;
 
   @override
   State<RegistrationPage> createState() => _RegistrationPageState();
@@ -89,15 +288,16 @@ class _RegistrationPageState extends State<RegistrationPage> {
   void _register() {
     if (!_formKey.currentState!.validate()) return;
 
+    final account = StudentAccount(
+      name: _nameController.text.trim(),
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+      faculty: _faculty!,
+    );
+    widget.onAccountCreated(account);
+
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => LoginPage(
-          studentName: _nameController.text.trim(),
-          email: _emailController.text.trim(),
-          password: _passwordController.text,
-          faculty: _faculty!,
-        ),
-      ),
+      MaterialPageRoute<void>(builder: (_) => LoginPage(account: account)),
     );
   }
 
@@ -253,18 +453,9 @@ class _RegistrationPageState extends State<RegistrationPage> {
 }
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({
-    super.key,
-    required this.studentName,
-    required this.email,
-    required this.password,
-    required this.faculty,
-  });
+  const LoginPage({super.key, required this.account});
 
-  final String studentName;
-  final String email;
-  final String password;
-  final String faculty;
+  final StudentAccount? account;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -286,10 +477,18 @@ class _LoginPageState extends State<LoginPage> {
   void _login() {
     if (!_formKey.currentState!.validate()) return;
 
+    final account = widget.account;
+    if (account == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please register before logging in.')),
+      );
+      return;
+    }
+
     final emailMatches =
         _emailController.text.trim().toLowerCase() ==
-        widget.email.toLowerCase();
-    if (!emailMatches || _passwordController.text != widget.password) {
+        account.email.toLowerCase();
+    if (!emailMatches || _passwordController.text != account.password) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Incorrect email or password.')),
       );
@@ -299,9 +498,9 @@ class _LoginPageState extends State<LoginPage> {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => DashboardPage(
-          studentName: widget.studentName,
-          email: widget.email,
-          faculty: widget.faculty,
+          studentName: account.name,
+          email: account.email,
+          faculty: account.faculty,
         ),
       ),
     );
@@ -313,7 +512,7 @@ class _LoginPageState extends State<LoginPage> {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         leading: IconButton(
-          tooltip: 'Back to registration',
+          tooltip: 'Back to welcome page',
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back),
         ),
@@ -321,7 +520,9 @@ class _LoginPageState extends State<LoginPage> {
       body: AuthPageFrame(
         eyebrow: 'STUDENT PORTAL',
         title: 'Welcome back',
-        subtitle: 'Sign in with the account you just registered.',
+        subtitle: widget.account == null
+            ? 'Log in with your student account.'
+            : 'Sign in with the account you registered.',
         child: Form(
           key: _formKey,
           child: Column(
@@ -397,10 +598,8 @@ class DashboardPage extends StatelessWidget {
         backgroundColor: AppColors.background,
         actions: [
           TextButton.icon(
-            onPressed: () => Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute<void>(builder: (_) => const RegistrationPage()),
-              (route) => false,
-            ),
+            onPressed: () =>
+                Navigator.of(context).popUntil((route) => route.isFirst),
             icon: const Icon(Icons.logout, size: 18),
             label: const Text('Sign out'),
           ),
